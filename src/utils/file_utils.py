@@ -6,6 +6,11 @@ import os
 from typing import Any, Dict, List, Optional
 
 
+def _ensure_parent_dir(filepath: str) -> None:
+    """Create parent directories for *filepath* if they don't exist."""
+    os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
+
+
 def read_json(filepath: str) -> Any:
     """Read and parse a JSON file."""
     with open(filepath, "r", encoding="utf-8") as f:
@@ -14,7 +19,7 @@ def read_json(filepath: str) -> Any:
 
 def write_json(filepath: str, data: Any, indent: int = 2) -> None:
     """Write data to a JSON file."""
-    os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
+    _ensure_parent_dir(filepath)
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=indent, ensure_ascii=False)
 
@@ -43,7 +48,7 @@ def write_csv(
     """Write a list of dictionaries to a CSV file."""
     if not data:
         return
-    os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
+    _ensure_parent_dir(filepath)
     keys = fieldnames or list(data[0].keys())
     with open(filepath, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=keys)
@@ -62,7 +67,7 @@ def read_lines(filepath: str, strip: bool = True) -> List[str]:
 
 def write_lines(filepath: str, lines: List[str], newline: str = "\n") -> None:
     """Write a list of strings as lines to a file."""
-    os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
+    _ensure_parent_dir(filepath)
     with open(filepath, "w", encoding="utf-8") as f:
         for line in lines:
             f.write(line + newline)

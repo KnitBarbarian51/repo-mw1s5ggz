@@ -4,17 +4,18 @@ import re
 from collections import Counter
 from typing import Dict, List, Tuple
 
+from src.utils._patterns import EMAIL_UNANCHORED, URL_UNANCHORED
+from src.utils._validation import extract_words
+
 
 def extract_emails(text: str) -> List[str]:
     """Extract all email addresses from text."""
-    pattern = r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
-    return re.findall(pattern, text)
+    return EMAIL_UNANCHORED.findall(text)
 
 
 def extract_urls(text: str) -> List[str]:
     """Extract all URLs from text."""
-    pattern = r"https?://[^\s<>\"']+|www\.[^\s<>\"']+"
-    return re.findall(pattern, text)
+    return URL_UNANCHORED.findall(text)
 
 
 def extract_numbers(text: str) -> List[float]:
@@ -91,8 +92,7 @@ def sentence_tokenize(text: str) -> List[str]:
 
 def find_repeated_words(text: str) -> List[str]:
     """Find words that appear more than once in text."""
-    words = re.findall(r"\b\w+\b", text.lower())
-    counts = Counter(words)
+    counts = Counter(extract_words(text))
     return sorted(word for word, count in counts.items() if count > 1)
 
 

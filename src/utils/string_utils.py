@@ -3,6 +3,9 @@
 import re
 from typing import Dict, List
 
+from src.utils._patterns import NON_LETTER_DIGIT
+from src.utils._validation import extract_words
+
 
 def reverse(s: str) -> str:
     """Reverse a string."""
@@ -16,7 +19,7 @@ def is_palindrome(s: str, case_sensitive: bool = False) -> bool:
         s: The string to check.
         case_sensitive: If False (default), comparison ignores case.
     """
-    cleaned = re.sub(r"[^a-zA-Z0-9]", "", s)
+    cleaned = NON_LETTER_DIGIT.sub("", s)
     if not case_sensitive:
         cleaned = cleaned.lower()
     return cleaned == cleaned[::-1]
@@ -44,12 +47,9 @@ def slugify(s: str) -> str:
 
 def word_count(s: str) -> Dict[str, int]:
     """Count the occurrences of each word in a string."""
-    words = s.lower().split()
     counts: Dict[str, int] = {}
-    for word in words:
-        cleaned = re.sub(r"[^\w]", "", word)
-        if cleaned:
-            counts[cleaned] = counts.get(cleaned, 0) + 1
+    for word in extract_words(s):
+        counts[word] = counts.get(word, 0) + 1
     return counts
 
 

@@ -3,22 +3,17 @@
 import re
 from typing import Optional
 
+from src.utils._patterns import EMAIL_ANCHORED, URL_ANCHORED
+
 
 def is_valid_email(email: str) -> bool:
     """Validate an email address format."""
-    pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-    return bool(re.match(pattern, email))
+    return bool(EMAIL_ANCHORED.match(email))
 
 
 def is_valid_url(url: str) -> bool:
     """Validate a URL format."""
-    pattern = (
-        r"^https?://"
-        r"(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+"
-        r"[a-zA-Z]{2,}"
-        r"(?:/[^\s]*)?$"
-    )
-    return bool(re.match(pattern, url))
+    return bool(URL_ANCHORED.match(url))
 
 
 def is_valid_ipv4(ip: str) -> bool:

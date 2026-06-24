@@ -3,18 +3,18 @@
 import math
 from typing import List, Optional
 
+from src.utils._validation import require_all_int, require_int, require_non_empty
+
 
 def mean(numbers: List[float]) -> float:
     """Calculate the arithmetic mean of a list of numbers."""
-    if not numbers:
-        raise ValueError("Cannot calculate mean of empty list")
+    require_non_empty(numbers, "mean")
     return sum(numbers) / len(numbers)
 
 
 def median(numbers: List[float]) -> float:
     """Calculate the median of a list of numbers."""
-    if not numbers:
-        raise ValueError("Cannot calculate median of empty list")
+    require_non_empty(numbers, "median")
     sorted_nums = sorted(numbers)
     n = len(sorted_nums)
     mid = n // 2
@@ -30,8 +30,7 @@ def standard_deviation(numbers: List[float], population: bool = True) -> float:
         numbers: List of numeric values.
         population: If True, compute population std dev; otherwise sample std dev.
     """
-    if not numbers:
-        raise ValueError("Cannot calculate standard deviation of empty list")
+    require_non_empty(numbers, "standard deviation")
     if len(numbers) == 1 and not population:
         raise ValueError("Sample standard deviation requires at least 2 values")
     avg = mean(numbers)
@@ -49,8 +48,7 @@ def clamp(value: float, min_val: float, max_val: float) -> float:
 
 def factorial(n: int) -> int:
     """Calculate the factorial of a non-negative integer."""
-    if not isinstance(n, int):
-        raise TypeError("n must be an integer")
+    require_int(n)
     if n < 0:
         raise ValueError("n must be non-negative")
     if n == 0:
@@ -63,8 +61,7 @@ def factorial(n: int) -> int:
 
 def gcd(a: int, b: int) -> int:
     """Calculate the greatest common divisor of two integers."""
-    if not isinstance(a, int) or not isinstance(b, int):
-        raise TypeError("Both arguments must be integers")
+    require_all_int(a, b)
     a, b = abs(a), abs(b)
     while b:
         a, b = b, a % b
@@ -80,8 +77,7 @@ def lcm(a: int, b: int) -> int:
 
 def is_prime(n: int) -> bool:
     """Check if a number is prime."""
-    if not isinstance(n, int):
-        raise TypeError("n must be an integer")
+    require_int(n)
     if n < 2:
         return False
     if n < 4:
@@ -98,8 +94,7 @@ def is_prime(n: int) -> bool:
 
 def fibonacci(n: int) -> List[int]:
     """Generate the first n Fibonacci numbers."""
-    if not isinstance(n, int):
-        raise TypeError("n must be an integer")
+    require_int(n)
     if n < 0:
         raise ValueError("n must be non-negative")
     if n == 0:

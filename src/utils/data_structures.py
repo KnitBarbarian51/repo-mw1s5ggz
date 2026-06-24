@@ -2,14 +2,13 @@
 
 from typing import Dict, Generic, Iterator, List, Optional, TypeVar
 
+from src.utils._base_collection import BaseListCollection
+
 T = TypeVar("T")
 
 
-class Stack(Generic[T]):
+class Stack(BaseListCollection[T]):
     """A simple stack (LIFO) implementation."""
-
-    def __init__(self) -> None:
-        self._items: List[T] = []
 
     def push(self, item: T) -> None:
         """Push an item onto the stack."""
@@ -27,18 +26,6 @@ class Stack(Generic[T]):
             raise IndexError("Peek at empty stack")
         return self._items[-1]
 
-    def is_empty(self) -> bool:
-        """Check if the stack is empty."""
-        return len(self._items) == 0
-
-    def size(self) -> int:
-        """Return the number of items in the stack."""
-        return len(self._items)
-
-    def clear(self) -> None:
-        """Remove all items from the stack."""
-        self._items.clear()
-
     def __iter__(self) -> Iterator[T]:
         """Iterate over stack items from top to bottom."""
         return reversed(self._items)
@@ -47,11 +34,8 @@ class Stack(Generic[T]):
         return f"Stack({list(reversed(self._items))})"
 
 
-class Queue(Generic[T]):
+class Queue(BaseListCollection[T]):
     """A simple queue (FIFO) implementation."""
-
-    def __init__(self) -> None:
-        self._items: List[T] = []
 
     def enqueue(self, item: T) -> None:
         """Add an item to the back of the queue."""
@@ -68,18 +52,6 @@ class Queue(Generic[T]):
         if self.is_empty():
             raise IndexError("Front of empty queue")
         return self._items[0]
-
-    def is_empty(self) -> bool:
-        """Check if the queue is empty."""
-        return len(self._items) == 0
-
-    def size(self) -> int:
-        """Return the number of items in the queue."""
-        return len(self._items)
-
-    def clear(self) -> None:
-        """Remove all items from the queue."""
-        self._items.clear()
 
     def __iter__(self) -> Iterator[T]:
         """Iterate over queue items from front to back."""
