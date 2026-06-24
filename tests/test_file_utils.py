@@ -6,6 +6,7 @@ import tempfile
 import pytest
 
 from src.utils.file_utils import (
+    _sanitize_path,
     ensure_directory,
     get_file_extension,
     get_file_size,
@@ -186,3 +187,57 @@ class TestSafeDelete:
     def test_delete_nonexistent(self, tmp_dir):
         path = os.path.join(tmp_dir, "nofile.txt")
         assert safe_delete(path) is False
+
+
+class TestSanitizePath:
+    def test_null_byte_rejected(self):
+        with pytest.raises(ValueError, match="null bytes"):
+            _sanitize_path("/tmp/evil\x00.txt")
+
+    def test_normpath_applied(self):
+        assert _sanitize_path("/a/b/../c") == os.path.normpath("/a/b/../c")
+
+    def test_normal_path_unchanged(self):
+        assert _sanitize_path("/tmp/safe.txt") == "/tmp/safe.txt"
+
+
+class TestPathTraversalProtection:
+    def test_read_json_rejects_null_byte(self):
+        with pytest.raises(ValueError, match="null bytes"):
+            read_json("/tmp/data\x00.json")
+
+    def test_write_json_rejects_null_byte(self, tmp_dir):
+        with pytest.raises(ValueError, match="null bytes"):
+            write_json(os.path.join(tmp_dir, "f\x00.json"), {})
+
+    def test_read_csv_rejects_null_byte(self):
+        with pytest.raises(ValueError, match="null bytes"):
+            read_csv("/tmp/data\x00.csv")
+
+    def test_write_csv_rejects_null_byte(self, tmp_dir):
+        with pytest.raises(ValueError, match="null bytes"):
+            write_csv(os.path.join(tmp_dir, "f\x00.csv"), [{"a": "1"}])
+
+    def test_read_lines_rejects_null_byte(self):
+        with pytest.raises(ValueError, match="null bytes"):
+            read_lines("/tmp/f\x00.txt")
+
+    def test_write_lines_rejects_null_byte(self, tmp_dir):
+        with pytest.raises(ValueError, match="null bytes"):
+            write_lines(os.path.join(tmp_dir, "f\x00.txt"), ["hi"])
+
+    def test_get_file_size_rejects_null_byte(self):
+        with pytest.raises(ValueError, match="null bytes"):
+            get_file_size("/tmp/f\x00.txt")
+
+    def test_ensure_directory_rejects_null_byte(self):
+        with pytest.raises(ValueError, match="null bytes"):
+            ensure_directory("/tmp/d\x00ir")
+
+    def test_list_files_rejects_null_byte(self):
+        with pytest.raises(ValueError, match="null bytes"):
+            list_files("/tmp/d\x00ir")
+
+    def test_safe_delete_rejects_null_byte(self):
+        with pytest.raises(ValueError, match="null bytes"):
+            safe_delete("/tmp/f\x00.txt")

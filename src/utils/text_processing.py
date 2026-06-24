@@ -25,8 +25,18 @@ def extract_numbers(text: str) -> List[float]:
 
 
 def remove_html_tags(html: str) -> str:
-    """Remove HTML tags from a string."""
-    return re.sub(r"<[^>]+>", "", html)
+    """Remove HTML tags and comments from a string.
+
+    Handles well-formed tags, self-closing tags, HTML comments, and
+    unclosed tags at the end of the input.  This is a best-effort
+    utility for plain-text extraction — it is **not** a security
+    control.  Do not rely on it for XSS prevention; use a dedicated
+    sanitisation library (e.g. ``bleach``) instead.
+    """
+    text = re.sub(r"<!--.*?-->", "", html, flags=re.DOTALL)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = re.sub(r"<[^>]*$", "", text, flags=re.MULTILINE)
+    return text
 
 
 def normalize_whitespace(text: str) -> str:
@@ -70,7 +80,13 @@ def levenshtein_distance(s1: str, s2: str) -> int:
 
 
 def caesar_cipher(text: str, shift: int, decrypt: bool = False) -> str:
-    """Apply Caesar cipher encryption/decryption to text."""
+    """Apply Caesar cipher encryption/decryption to text.
+
+    .. warning::
+        This is an educational/toy cipher with no cryptographic
+        strength.  Never use it to protect real data — use the
+        :mod:`cryptography` library or similar for actual encryption.
+    """
     if decrypt:
         shift = -shift
     result = []

@@ -68,6 +68,16 @@ class TestRemoveHtmlTags:
     def test_no_tags(self):
         assert remove_html_tags("Plain text") == "Plain text"
 
+    def test_html_comments_removed(self):
+        assert remove_html_tags("before<!-- comment -->after") == "beforeafter"
+
+    def test_multiline_comment_removed(self):
+        html = "A<!-- multi\nline\ncomment -->B"
+        assert remove_html_tags(html) == "AB"
+
+    def test_unclosed_tag_at_end(self):
+        assert remove_html_tags("Hello <script") == "Hello "
+
 
 class TestNormalizeWhitespace:
     def test_multiple_spaces(self):
